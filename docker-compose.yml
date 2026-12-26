@@ -1,0 +1,16 @@
+# Solo para desarrollo local: docker compose up --build → http://localhost:10000
+services:
+  app:
+    build: .
+    ports: ["10000:10000"]
+    environment:
+      DATABASE_URL: postgres://poker:poker@db:5432/poker
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: postgres:18-alpine
+    environment: { POSTGRES_USER: poker, POSTGRES_PASSWORD: poker, POSTGRES_DB: poker }
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U poker"]
+      interval: 2s
+      retries: 15
